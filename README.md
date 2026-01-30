@@ -1,102 +1,91 @@
-# End-to-End SMS Spam Detection Using NLP and Naive Bayes
+# End-to-End SMS Spam Detection using NLP and Naive Bayes
 
-This project implements an end-to-end SMS spam detection system using Natural Language Processing (NLP) techniques and the Multinomial Naive Bayes algorithm. It demonstrates the full machine learning workflow, from raw text preprocessing to model training, evaluation, and persistence.
+This repository contains an end-to-end implementation of an SMS spam detection system built using classical Natural Language Processing (NLP) techniques and the Multinomial Naive Bayes algorithm.
 
-## 🚀 Project Overview
+The goal of this project is to understand and implement the full lifecycle of a text classification system: from raw text preprocessing to feature extraction, model training, evaluation on unseen data, and model persistence for later use.
 
-Spam messages pose both usability and security risks, often serving as vectors for phishing, fraud, or malware distribution.  
-This project aims to automatically classify SMS messages as **Spam** or **Not-Spam (Ham)** using probabilistic modeling.
-
-Key highlights:
-- Text preprocessing using NLTK
-- Feature extraction with Bag-of-Words (unigrams + bigrams)
-- Classification using Multinomial Naive Bayes
-- Hyperparameter tuning with GridSearchCV
-- Model evaluation on unseen messages
-- Model persistence using joblib
+This project is intentionally implemented without deep learning in order to focus on probabilistic modeling, interpretability, and core NLP fundamentals.
 
 ---
 
-## 🧠 Model Choice: Why Naive Bayes?
+## Problem Definition
 
-Naive Bayes is particularly effective for text classification because:
-- It handles high-dimensional feature spaces efficiently
-- It works well with sparse data
-- It provides probabilistic outputs for interpretability
-- It performs strongly despite its simplifying independence assumptions
+Spam messages are unsolicited messages that often contain phishing attempts, financial scams, or misleading offers. From a machine learning perspective, spam detection is a binary text classification problem:
 
----
+- **Class 1**: Spam  
+- **Class 0**: Not-Spam (Ham)
 
-## 🧹 Text Preprocessing Pipeline
-
-Each SMS message undergoes the following preprocessing steps:
-
-1. **Lowercasing**  
-   Ensures consistent token representation
-
-2. **Selective Character Removal**  
-   Removes noise while preserving `$` and `!`, which are informative in spam
-
-3. **Tokenization**  
-   Splits messages into individual words
-
-4. **Stop Word Removal**  
-   Eliminates non-informative common words
-
-5. **Stemming**  
-   Reduces words to their base forms
-
-6. **Rejoining Tokens**  
-   Produces clean text suitable for vectorization
-
-All preprocessing steps are consistently applied during both training and inference.
+Given an SMS message, the model estimates the probability that the message belongs to each class and assigns the label with the higher posterior probability.
 
 ---
 
-## 🔢 Feature Extraction
+## Dataset
 
-- **Method**: Bag-of-Words
-- **Tool**: `CountVectorizer`
-- **N-grams**: Unigrams and Bigrams `(1, 2)`
-- **Filtering**:
-  - `min_df = 1`
-  - `max_df = 0.9`
+The model is trained on the **SMS Spam Collection Dataset**, which consists of labeled SMS messages categorized as either `spam` or `ham`.
 
-This representation captures both individual word frequency and limited contextual information.
+Each data point contains:
+- `label`: spam or ham
+- `message`: raw SMS text
 
 ---
 
-## 🏗️ Training Pipeline
+## Text Preprocessing
 
-A Scikit-learn `Pipeline` is used to combine:
+Since Naive Bayes relies entirely on token frequencies and probability estimates, text preprocessing directly impacts model performance. All preprocessing steps are applied consistently during both training and inference.
 
-- `CountVectorizer`
-- `MultinomialNB`
+### Preprocessing Steps
 
-Hyperparameter tuning is performed using `GridSearchCV` with:
-- 5-fold cross-validation
-- F1-score as the evaluation metric
-- Alpha smoothing values ranging from `0.01` to `1.0`
+1. **Lowercasing**
+   - Normalizes word casing (e.g., `FREE`, `Free`, `free` → `free`)
+   - Reduces vocabulary size
+
+2. **Selective Character Filtering**
+   - Removes all characters except:
+     - lowercase letters
+     - whitespace
+     - `$` and `!`
+   - These symbols are preserved because they often carry semantic meaning in spam messages
+
+3. **Tokenization**
+   - Messages are split into individual tokens using NLTK's tokenizer
+
+4. **Stop Word Removal**
+   - Common English stop words are removed to reduce noise
+
+5. **Stemming**
+   - Porter Stemmer is used to reduce tokens to their root forms
+   - This consolidates morphological variants and improves statistical efficiency
+
+6. **Rejoining Tokens**
+   - Tokens are joined back into a single string to maintain compatibility with vectorizers
 
 ---
 
-## 📊 Evaluation
+## Feature Extraction
 
-The trained model is evaluated on previously unseen SMS messages, including:
-- Promotional offers
-- Urgent security alerts
-- Casual conversations
-- Appointment reminders
+Raw text cannot be directly processed by machine learning models, so messages are converted into numerical feature vectors using a **Bag-of-Words** representation.
 
-Predictions include:
-- Spam / Not-Spam label
-- Class probabilities for transparency
+### Method
 
----
+- **Vectorizer**: `CountVectorizer`
+- **Feature Types**:
+  - Unigrams (single words)
+  - Bigrams (pairs of consecutive words)
 
-## 💾 Model Persistence
+Including bigrams allows the model to capture limited local context (e.g., `free prize`) while keeping the feature space manageable.
 
-The trained pipeline is saved using `joblib`, allowing it to be reused without retraining:
+### Vectorizer Configuration
 
 ```python
-joblib.dump(best_model, "spam_detection_model.joblib")
+CountVectorizer(
+    min_df=1,
+    max_df=0.9,
+    ngram_range=(1, 2)
+)
+📚 References & Acknowledgments
+
+Some conceptual inspiration for this project was drawn from:
+
+Hack The Box Academy – AI Red Teamer: Applications of AI in Information Security
+
+All implementation, explanations, and code in this repository were independently developed for educational and research purposes.
